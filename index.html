@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jessie Math - 二位小數闖關遊戲（4上）</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: #f3f4f6;
+            color: #1f2933;
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Hero區（專業版白底） */
+        .hero {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 72px;
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-yellow {
+            width: 36px;
+            height: 36px;
+            background: #FACC15;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            color: #1f2933;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 700;
+            color: #111827;
+            letter-spacing: 0.03em;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            border: 1px solid #d1d5db;
+            background: #ffffff;
+            color: #374151;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .nav-btn:hover {
+            background: #f3f4f6;
+            border-color: #9ca3af;
+        }
+
+        .back-grade-btn {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        .back-grade-btn:hover {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+
+        /* Main content */
+        .main-content {
+            margin-top: 72px;
+            padding: 24px;
+            min-height: calc(100vh - 72px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page {
+            display: none;
+            width: 100%;
+            max-width: 1040px;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .title {
+            font-size: 2.2em;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 20px;
+        }
+
+        /* Input page */
+        .input-container {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 32px 28px;
+            box-shadow: 0 14px 30px rgba(15, 23, 42, 0.12);
+            border: 1px solid #e5e7eb;
+            max-width: 520px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 1.05em;
+            color: #374151;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px 14px;
+            font-size: 1.2em;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 1px #2563eb33;
+        }
+
+        .instruction {
+            background: #f9fafb;
+            color: #374151;
+            padding: 16px 18px;
+            border-radius: 10px;
+            margin: 16px 0 24px;
+            font-size: 0.98em;
+            line-height: 1.6;
+            border: 1px solid #e5e7eb;
+        }
+
+        .start-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+            max-width: 260px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .start-btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.25);
+        }
+
+        /* Level selection page */
+        .level-selection-container {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            flex: 1.2;
+            min-width: 320px;
+        }
+
+        .ranking-container {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 18px 18px 20px;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+            border: 1px solid #e5e7eb;
+            flex: 0.9;
+            min-width: 280px;
+            max-height: 460px;
+            overflow-y: auto;
+        }
+
+        .ranking-title {
+            font-size: 1.25em;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+
+        .ranking-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 10px;
+            background: #f9fafb;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .rank {
+            font-size: 1.3em;
+            font-weight: 700;
+            min-width: 30px;
+            text-align: center;
+            color: #4b5563;
+        }
+
+        .rank-1 { color: #d97706; }
+        .rank-2 { color: #6b7280; }
+        .rank-3 { color: #b45309; }
+
+        .player-info {
+            flex: 1;
+            text-align: left;
+            margin-left: 10px;
+        }
+
+        .player-name {
+            font-weight: 600;
+            font-size: 0.98em;
+            color: #111827;
+        }
+
+        .player-score {
+            color: #6b7280;
+            font-size: 0.85em;
+        }
+
+        .stars {
+            font-size: 1.1em;
+            color: #facc15;
+        }
+
+        .no-ranking {
+            text-align: left;
+            color: #9ca3af;
+            font-style: italic;
+            padding: 16px 4px;
+            font-size: 0.95em;
+        }
+
+        .level-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 18px 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+            border: 1px solid #e5e7eb;
+        }
+
+        .level-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px rgba(15, 23, 42, 0.12);
+            border-color: #2563eb;
+        }
+
+        .level-number {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #2563eb;
+            margin-bottom: 6px;
+        }
+
+        /* Game page */
+        .game-container {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 20px 20px 16px;
+            box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
+            border: 1px solid #e5e7eb;
+            max-width: 1040px;
+            width: 100%;
+            max-height: 86vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 10px;
+            font-size: 0.95em;
+            font-weight: 500;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: #f9fafb;
+            color: #111827;
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .timer {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #b91c1c;
+        }
+
+        .difficulty-badge {
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.9em;
+            border: 1px solid #bfdbfe;
+        }
+
+        .game-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .question-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 18px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .question {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 12px;
+            text-align: center;
+            line-height: 1.35;
+        }
+
+        .scenario-illustration {
+            width: 70px;
+            height: 70px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            background: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            color: white;
+        }
+
+        .answer-options {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .answer-btn {
+            padding: 12px 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            background: #ffffff;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            min-height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #111827;
+        }
+
+        .answer-btn:hover {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .answer-btn.correct {
+            background: #22c55e;
+            border-color: #16a34a;
+            color: white;
+        }
+
+        .answer-btn.wrong {
+            background: #ef4444;
+            border-color: #dc2626;
+            color: white;
+        }
+
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding-top: 6px;
+        }
+
+        .control-btn {
+            padding: 8px 16px;
+            font-size: 0.95em;
+            font-weight: 600;
+            border: 1px solid #d1d5db;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            min-width: 110px;
+            background: #ffffff;
+            color: #111827;
+        }
+
+        .restart-btn {
+            border-color: #2563eb;
+            color: #2563eb;
+        }
+
+        .restart-btn:hover {
+            background: #eff6ff;
+        }
+
+        .pause-btn {
+            border-color: #fb923c;
+            color: #c2410c;
+        }
+
+        .pause-btn:hover {
+            background: #fff7ed;
+        }
+
+        .back-btn {
+            border-color: #6b7280;
+            color: #374151;
+        }
+
+        .back-btn:hover {
+            background: #f3f4f6;
+        }
+
+        .pause-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(17, 24, 39, 0.6);
+            border-radius: 18px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            z-index: 20;
+        }
+
+        .pause-overlay.active {
+            display: flex;
+        }
+
+        .pause-text {
+            color: white;
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        /* RWD */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 16px;
+            }
+
+            .title {
+                font-size: 1.8em;
+                text-align: center;
+            }
+
+            .level-selection-container {
+                flex-direction: column;
+            }
+
+            .game-container {
+                padding: 16px 14px 12px;
+            }
+
+            .question {
+                font-size: 1.5em;
+            }
+
+            .answer-options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero {
+                padding: 0 12px;
+            }
+
+            .logo-text {
+                font-size: 18px;
+            }
+
+            .input-container {
+                padding: 24px 18px;
+            }
+
+            .question {
+                font-size: 1.35em;
+            }
+
+            .answer-btn {
+                font-size: 1.05em;
+            }
+
+            .stats {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero區 -->
+    <div class="hero">
+        <div class="logo-container">
+            <div class="logo-yellow">J</div>
+            <div class="logo-text">Jessie Math</div>
+        </div>
+        <div class="nav-buttons">
+            <a href="https://jessiemath0703-chu.github.io/website2/" class="nav-btn" title="首頁">🏠</a>
+            <a href="https://jessiemath0703-chu.github.io/Game-Lobby/" class="nav-btn" title="遊戲大廳">🎮</a>
+            <a href="https://jessiemath0703-chu.github.io/Game-Lobby/#g4-u9" class="nav-btn back-grade-btn" title="四年級二位小數">⭐</a>
+        </div>
+    </div>
+
+    <!-- Main content -->
+    <div class="main-content">
+        <!-- 第一頁：輸入名字 -->
+        <div id="namePage" class="page active">
+            <div class="input-container">
+                <h1 class="title">二位小數闖關遊戲（4上）</h1>
+                <div class="instruction">
+                    <strong>單元主題：</strong><br>
+                    9-1 認識二位小數（位值、小數比較）<br>
+                    9-2 認識百分位與小數化聚（幾個 0.01）<br>
+                    9-3 長度與小數（公尺、公分、比較）<br>
+                    9-4 小數的加減（含估算四捨五入）<br><br>
+                    <strong>遊戲規則：</strong><br>
+                    • 每局 60 秒，答對加 5 秒，答錯扣 5 秒<br>
+                    • 連續答對有 Combo 分數加成<br>
+                    • 完成一局，成績會記在排行榜
+                </div>
+                <div class="input-group">
+                    <label>請輸入你的名字：</label>
+                    <input type="text" id="playerName" placeholder="例如：小明" maxlength="10">
+                </div>
+                <button class="start-btn" onclick="startGame()">開始闖關</button>
+            </div>
+        </div>
+
+        <!-- 第二頁：選擇關卡 + 排行榜 -->
+        <div id="levelPage" class="page">
+            <h1 class="title">選擇單元關卡</h1>
+            <p style="font-size: 1.05em; color: #4b5563; margin-bottom: 20px;">
+                歡迎 <span id="displayName" style="color: #2563eb; font-weight: 700;"></span>！請選一關開始挑戰。
+            </p>
+            
+            <div class="level-selection-container">
+                <div class="level-grid">
+                    <div class="level-card" onclick="selectLevel(1)">
+                        <div class="level-number">9-1</div>
+                        <div style="font-size: 1.1em; font-weight: 600; color: #111827;">認識二位小數</div>
+                        <div style="color: #6b7280; font-size: 0.9em; margin-top: 4px;">
+                            小數位值、讀法、小數大小比較
+                        </div>
+                    </div>
+                    <div class="level-card" onclick="selectLevel(2)">
+                        <div class="level-number">9-2</div>
+                        <div style="font-size: 1.1em; font-weight: 600; color: #111827;">認識百分位與小數化聚</div>
+                        <div style="color: #6b7280; font-size: 0.9em; margin-top: 4px;">
+                            幾個 0.01、由 0.01 組成的小數
+                        </div>
+                    </div>
+                    <div class="level-card" onclick="selectLevel(3)">
+                        <div class="level-number">9-3</div>
+                        <div style="font-size: 1.1em; font-weight: 600; color: #111827;">長度與小數</div>
+                        <div style="color: #6b7280; font-size: 0.9em; margin-top: 4px;">
+                            公尺、公分換算、長度比較與估測
+                        </div>
+                    </div>
+                    <div class="level-card" onclick="selectLevel(4)">
+                        <div class="level-number">9-4</div>
+                        <div style="font-size: 1.1em; font-weight: 600; color: #111827;">小數的加減</div>
+                        <div style="color: #6b7280; font-size: 0.9em; margin-top: 4px;">
+                            小數加減、購物情境、四捨五入估算
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 排行榜容器 -->
+                <div class="ranking-container">
+                    <div class="ranking-title">全關卡排行榜</div>
+                    <div id="allRankings"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第三頁：難度選擇 -->
+        <div id="difficultyPage" class="page">
+            <h1 class="title">選擇難度</h1>
+            <p style="font-size: 1.05em; color: #4b5563; margin-bottom: 20px;">
+                目前關卡：<span id="selectedLevel" style="color: #2563eb; font-weight: 700;"></span>
+            </p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 20px 0;">
+                <div class="level-card" onclick="selectDifficulty('輕鬆')">
+                    <div style="font-size: 1.4em; margin-bottom: 6px;">🐢 輕鬆模式</div>
+                    <div style="color: #6b7280; font-size: 0.9em;">題目較簡單，適合剛開始練習。</div>
+                </div>
+                <div class="level-card" onclick="selectDifficulty('正常')">
+                    <div style="font-size: 1.4em; margin-bottom: 6px;">🐇 正常模式</div>
+                    <div style="color: #6b7280; font-size: 0.9em;">一般難度，標準挑戰。</div>
+                </div>
+                <div class="level-card" onclick="selectDifficulty('困難')">
+                    <div style="font-size: 1.4em; margin-bottom: 6px;">🦅 困難模式</div>
+                    <div style="color: #6b7280; font-size: 0.9em;">時間緊湊、考驗反應與準度。</div>
+                </div>
+            </div>
+            <button class="start-btn" onclick="startGameplay()" style="margin-top: 10px;">開始遊戲</button>
+        </div>
+
+        <!-- 遊戲頁面 -->
+        <div id="gamePage" class="page">
+            <div class="game-container">
+                <div class="game-header">
+                    <div class="stats">
+                        <div class="stat">
+                            剩餘時間：<span class="timer" id="gameTimer">60</span>s
+                        </div>
+                        <div class="stat">
+                            分數：<span id="score">0</span>
+                        </div>
+                        <div class="stat">
+                            Combo：<span id="combo">0</span>
+                        </div>
+                    </div>
+                    <div class="difficulty-badge" id="currentDifficulty"></div>
+                </div>
+
+                <div class="game-main">
+                    <div class="question-container">
+                        <div class="scenario-illustration" id="scenarioIcon">📏</div>
+                        <div class="question" id="questionText">準備開始...</div>
+                    </div>
+
+                    <div class="answer-options" id="answerOptions"></div>
+                </div>
+
+                <div class="game-controls">
+                    <button class="control-btn restart-btn" onclick="restartGame()">重新開始</button>
+                    <button class="control-btn pause-btn" id="pauseBtn" onclick="togglePause()">⏸️ 暫停</button>
+                    <button class="control-btn back-btn" onclick="backToLevels()">回選單</button>
+                </div>
+
+                <div class="pause-overlay" id="pauseOverlay">
+                    <div class="pause-text">暫停中</div>
+                    <div style="color: #e5e7eb; font-size: 0.95em;">再按一次「暫停」即可繼續遊戲</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 遊戲狀態
+        let gameState = {
+            playerName: '',
+            currentLevel: 0,
+            currentDifficulty: '',
+            timeLeft: 60,
+            score: 0,
+            combo: 0,
+            timer: null,
+            isPaused: false,
+            gameActive: false,
+            currentQuestion: null,
+            rankings: JSON.parse(localStorage.getItem('decimalUnit9Rankings') || '{}')
+        };
+
+        // 題目資料庫（四關整合）
+        const questions = {
+            // 9-1 認識二位小數（位值、小數比較、簡單拆合）
+            1: [
+                { q: '2.3 的個位數是？', a: ['2', '3', '0', '23'], correct: 0, scenario: '🍎', type: 'place' },
+                { q: '1.45 的十分位是？', a: ['1', '4', '5', '45'], correct: 1, scenario: '📏', type: 'place' },
+                { q: '0.78 的百分位是？', a: ['0', '7', '8', '78'], correct: 2, scenario: '💧', type: 'place' },
+                { q: '3.02 的個位數是？', a: ['0', '2', '3', '3.02'], correct: 2, scenario: '📚', type: 'place' },
+                { q: '0.39 讀作？', a: ['零點三九', '零點三十九', '零點零三九', '零點九三'], correct: 0, scenario: '🎤', type: 'read' },
+                { q: '下列哪一個數最大？', a: ['2.3', '2.03', '2.30', '2.299'], correct: 0, scenario: '⚖️', type: 'compare' },
+                { q: '下列哪一個數最小？', a: ['0.5', '0.45', '0.54', '0.49'], correct: 1, scenario: '⚖️', type: 'compare' },
+                { q: '0.39 是由幾個 0.01 合起來的？', a: ['39 個', '3 個', '9 個', '0.39 個'], correct: 0, scenario: '🧊', type: 'decompose' },
+                { q: '2 個 1、3 個 0.1 和 4 個 0.01 合起來是？', a: ['2.34', '2.3', '2.04', '2.304'], correct: 0, scenario: '🧩', type: 'decompose' }
+            ],
+
+            // 9-2 認識百分位與小數化聚（幾個 0.01）
+            2: [
+                { q: '1 個 0.01 合起來是？', a: ['0.01', '0.1', '1', '0.001'], correct: 0, scenario: '🧊', type: '01' },
+                { q: '3 個 0.01 合起來是？', a: ['0.03', '0.3', '0.003', '3'], correct: 0, scenario: '🧊', type: '01' },
+                { q: '10 個 0.01 合起來是？', a: ['0.10', '0.01', '1.0', '0.001'], correct: 0, scenario: '🧊', type: '01' },
+                { q: '14 個 0.01 合起來是？', a: ['0.14', '1.4', '0.014', '14'], correct: 0, scenario: '🧊', type: '01' },
+                { q: '20 個 0.01 合起來可以寫成？', a: ['0.20', '2.0', '0.2', '0.02'], correct: 2, scenario: '🍬', type: '01' },
+                { q: '0.47 是幾個 0.01 組成的？', a: ['47 個', '4.7 個', '0.47 個', '7 個'], correct: 0, scenario: '📊', type: '01toN' },
+                { q: '0.05 是幾個 0.01 組成的？', a: ['5 個', '50 個', '0.5 個', '0.05 個'], correct: 0, scenario: '📊', type: '01toN' },
+                { q: '0.30 是幾個 0.01 組成的？', a: ['3 個', '30 個', '0.3 個', '300 個'], correct: 1, scenario: '📊', type: '01toN' },
+                { q: '0.09 可以看成幾個 0.01？', a: ['9 個', '90 個', '0.9 個', '0.09 個'], correct: 0, scenario: '🎯', type: '01toN' },
+                { q: '小明有 23 個 0.01，合起來是多少？', a: ['0.23', '2.3', '0.023', '23'], correct: 0, scenario: '👦', type: 'story' },
+                { q: '0.62 是由多少個 0.01 組成？', a: ['6 個', '62 個', '0.62 個', '0.6 個'], correct: 1, scenario: '📈', type: '01toN' }
+            ],
+
+            // 9-3 長度與小數（公尺、公分、比較）
+            3: [
+                { q: '1.5 公尺 = 幾公分？', a: ['150', '15', '1.5', '1500'], correct: 0, scenario: '📏', type: 'convert' },
+                { q: '0.8 公尺 = 幾公分？', a: ['80', '8', '0.8', '800'], correct: 0, scenario: '📐', type: 'convert' },
+                { q: '250 公分 = 幾公尺？', a: ['2.5', '25', '0.25', '250'], correct: 0, scenario: '🏃', type: 'convert' },
+                { q: '180 公分 = 幾公尺？', a: ['1.8', '18', '0.18', '180'], correct: 0, scenario: '🚶', type: 'convert' },
+                { q: '75 公分 = 幾公尺？', a: ['0.75', '7.5', '0.075', '75'], correct: 0, scenario: '📏', type: 'convert' },
+                { q: '3.2 公尺繩子有幾公分？', a: ['320', '32', '3.2', '3200'], correct: 0, scenario: '🎀', type: 'convert' },
+                { q: '下列哪一個長度最長？', a: ['0.9 公尺', '85 公分', '0.75 公尺', '95 公分'], correct: 3, scenario: '⚖️', type: 'compare' },
+                { q: '下列哪一個長度最接近 1 公尺？', a: ['0.5 公尺', '95 公分', '120 公分', '0.3 公尺'], correct: 1, scenario: '🎯', type: 'estimate' }
+            ],
+
+            // 9-4 小數的加減（含估算四捨五入）
+            4: [
+                { q: '2 + 0.3 = ？', a: ['2.3', '2.03', '0.23', '2.30'], correct: 0, scenario: '🍎', type: 'add' },
+                { q: '1.5 + 2 = ？', a: ['3.5', '1.52', '3.0', '2.5'], correct: 0, scenario: '📚', type: 'add' },
+                { q: '3 - 0.7 = ？', a: ['2.3', '3.7', '2.7', '3.07'], correct: 0, scenario: '🍭', type: 'sub' },
+                { q: '4.2 - 1 = ？', a: ['3.2', '4.12', '3.2', '3'], correct: 0, scenario: '💰', type: 'sub' },
+                { q: '1 + 0.8 = ？', a: ['1.8', '1.08', '0.18', '1.80'], correct: 0, scenario: '⭐', type: 'add' },
+                { q: '2.5 - 0.5 = ？', a: ['2.0', '2.5', '2', '1.0'], correct: 2, scenario: '🍪', type: 'sub' },
+                { q: '買 3 元和 0.5 元的冰棒，一共要？', a: ['3.5 元', '3.05 元', '3 元', '0.35 元'], correct: 0, scenario: '🍨', type: 'story' },
+                { q: '45.8 約成整數，最接近多少？', a: ['45', '46', '40', '50'], correct: 1, scenario: '🎯', type: 'round' },
+                { q: '59.6 約成十元位，最接近多少？', a: ['50', '60', '55', '70'], correct: 1, scenario: '🎯', type: 'round' }
+            ]
+        };
+
+        // 初始化
+        window.onload = function() {
+            loadRankings();
+            updateRankingDisplay();
+        };
+
+        function startGame() {
+            const name = document.getElementById('playerName').value.trim();
+            if (name === '') {
+                alert('請輸入你的名字！');
+                return;
+            }
+            gameState.playerName = name;
+            document.getElementById('displayName').textContent = name;
+            showPage('levelPage');
+            updateRankingDisplay();
+        }
+
+        function selectLevel(level) {
+            gameState.currentLevel = level;
+            const levelNameMap = {
+                1: '9-1 認識二位小數',
+                2: '9-2 百分位與小數化聚',
+                3: '9-3 長度與小數',
+                4: '9-4 小數的加減'
+            };
+            document.getElementById('selectedLevel').textContent = levelNameMap[level] || level;
+            showPage('difficultyPage');
+        }
+
+        function selectDifficulty(difficulty) {
+            gameState.currentDifficulty = difficulty;
+            document.getElementById('currentDifficulty').textContent = `難度：${difficulty}`;
+        }
+
+        function startGameplay() {
+            if (!gameState.currentDifficulty) {
+                alert('請先選擇難度！');
+                return;
+            }
+            gameState.timeLeft = 60;
+            gameState.score = 0;
+            gameState.combo = 0;
+            gameState.gameActive = true;
+            gameState.isPaused = false;
+            updateDisplay();
+            showPage('gamePage');
+            nextQuestion();
+            startTimer();
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function updateRankingDisplay() {
+            const container = document.getElementById('allRankings');
+            let html = '';
+            let allScores = [];
+
+            Object.keys(gameState.rankings).forEach(key => {
+                gameState.rankings[key].forEach((record, index) => {
+                    allScores.push({
+                        ...record,
+                        level: key.split('_')[0],
+                        difficulty: key.split('_')[1],
+                        rank: index + 1
+                    });
+                });
+            });
+
+            allScores.sort((a, b) => b.score - a.score);
+            allScores = allScores.slice(0, 10);
+
+            if (allScores.length === 0) {
+                html = '<div class="no-ranking">還沒有人挑戰過！快來創造第一名吧！</div>';
+            } else {
+                allScores.forEach((record, index) => {
+                    const rankClass = index === 0 ? 'rank-1' : index === 1 ? 'rank-2' : index === 2 ? 'rank-3' : '';
+                    const stars = '★'.repeat(record.stars) + '☆'.repeat(3 - record.stars);
+                    html += `
+                        <div class="ranking-item">
+                            <div class="rank ${rankClass}">${index + 1}</div>
+                            <div class="player-info">
+                                <div class="player-name">${record.name}</div>
+                                <div class="player-score">關卡 ${record.level}（${record.difficulty}） ${record.score} 分</div>
+                            </div>
+                            <div class="stars">${stars}</div>
+                        </div>
+                    `;
+                });
+            }
+            container.innerHTML = html;
+        }
+
+        function loadRankings() {
+            gameState.rankings = JSON.parse(localStorage.getItem('decimalUnit9Rankings') || '{}');
+        }
+
+        function nextQuestion() {
+            if (!gameState.gameActive || gameState.isPaused) return;
+
+            const levelQuestions = questions[gameState.currentLevel];
+            gameState.currentQuestion = levelQuestions[Math.floor(Math.random() * levelQuestions.length)];
+
+            document.getElementById('scenarioIcon').textContent = gameState.currentQuestion.scenario;
+            document.getElementById('questionText').textContent = gameState.currentQuestion.q;
+
+            const optionsContainer = document.getElementById('answerOptions');
+            optionsContainer.innerHTML = '';
+
+            gameState.currentQuestion.a.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (!gameState.gameActive || gameState.isPaused) return;
+
+            const answerButtons = document.querySelectorAll('.answer-btn');
+            const isCorrect = selectedIndex === gameState.currentQuestion.correct;
+
+            answerButtons.forEach((btn, index) => {
+                if (index === gameState.currentQuestion.correct) {
+                    btn.classList.add('correct');
+                } else if (index === selectedIndex && !isCorrect) {
+                    btn.classList.add('wrong');
+                }
+            });
+
+            if (isCorrect) {
+                const multiplier = Math.min(1 + gameState.combo * 0.5, 3);
+                gameState.score += Math.floor(100 * multiplier);
+                gameState.combo++;
+                gameState.timeLeft = Math.min(60, gameState.timeLeft + 5);
+            } else {
+                gameState.combo = 0;
+                gameState.timeLeft = Math.max(0, gameState.timeLeft - 5);
+            }
+
+            updateDisplay();
+
+            setTimeout(() => {
+                answerButtons.forEach(btn => {
+                    btn.classList.remove('correct', 'wrong');
+                });
+                nextQuestion();
+            }, 900);
+        }
+
+        function startTimer() {
+            clearInterval(gameState.timer);
+            gameState.timer = setInterval(() => {
+                if (!gameState.isPaused && gameState.gameActive) {
+                    gameState.timeLeft--;
+                    updateDisplay();
+                    if (gameState.timeLeft <= 0) {
+                        endGame();
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateDisplay() {
+            document.getElementById('gameTimer').textContent = gameState.timeLeft;
+            document.getElementById('score').textContent = gameState.score;
+            document.getElementById('combo').textContent = gameState.combo;
+        }
+
+        function togglePause() {
+            if (!gameState.gameActive) return;
+            gameState.isPaused = !gameState.isPaused;
+            const overlay = document.getElementById('pauseOverlay');
+            const pauseBtn = document.getElementById('pauseBtn');
+
+            if (gameState.isPaused) {
+                overlay.classList.add('active');
+                pauseBtn.textContent = '▶️ 繼續';
+            } else {
+                overlay.classList.remove('active');
+                pauseBtn.textContent = '⏸️ 暫停';
+            }
+        }
+
+        function restartGame() {
+            clearInterval(gameState.timer);
+            startGameplay();
+        }
+
+        function backToLevels() {
+            clearInterval(gameState.timer);
+            gameState.gameActive = false;
+            showPage('levelPage');
+            updateRankingDisplay();
+        }
+
+        function endGame() {
+            clearInterval(gameState.timer);
+            gameState.gameActive = false;
+
+            let stars = 0;
+            if (gameState.score >= 800) stars = 3;
+            else if (gameState.score >= 500) stars = 2;
+            else if (gameState.score >= 200) stars = 1;
+
+            const key = `L${gameState.currentLevel}_${gameState.currentDifficulty}`;
+            if (!gameState.rankings[key]) gameState.rankings[key] = [];
+
+            gameState.rankings[key].push({
+                name: gameState.playerName,
+                score: gameState.score,
+                stars: stars,
+                date: new Date().toLocaleString('zh-TW')
+            });
+
+            gameState.rankings[key].sort((a, b) => b.score - a.score);
+            gameState.rankings[key] = gameState.rankings[key].slice(0, 10);
+
+            localStorage.setItem('decimalUnit9Rankings', JSON.stringify(gameState.rankings));
+            loadRankings();
+            updateRankingDisplay();
+
+            alert(`遊戲結束！\n最終分數：${gameState.score}\n獲得：${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`);
+            showPage('levelPage');
+        }
+
+        // 防止手機誤觸
+        document.addEventListener('touchstart', function() {}, true);
+        document.addEventListener('touchmove', function() {}, true);
+    </script>
+</body>
+</html>
+
+
